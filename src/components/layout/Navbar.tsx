@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Search, Phone } from 'lucide-react';
@@ -18,7 +18,20 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isHidden, setIsHidden] = useState(false);
+  const lastScrollY = useRef(0);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastScrollY.current) < 6) return;
+      setIsHidden(y > lastScrollY.current && y > 80);
+      lastScrollY.current = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,9 +44,11 @@ export function Navbar() {
 
   return (
     <>
-      <header
+      <motion.header
+        animate={{ y: isHidden ? '-100%' : '0%' }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
         className={cn(
-          'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
+          'fixed top-0 left-0 right-0 z-50 transition-colors duration-300',
           scrolled
             ? 'bg-white/95 backdrop-blur-md shadow-md'
             : 'bg-transparent'
@@ -103,7 +118,7 @@ export function Navbar() {
             </div>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* Mobile Menu */}
       <AnimatePresence>
